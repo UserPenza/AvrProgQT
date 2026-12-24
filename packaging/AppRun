@@ -1,0 +1,11 @@
+#!/bin/sh
+# AppRun for the AvrProgQT AppImage.
+HERE="$(dirname "$(readlink -f "$0")")"
+export APPDIR="$HERE"
+export PATH="$HERE/usr/bin:$PATH"
+export LD_LIBRARY_PATH="$HERE/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export QT_PLUGIN_PATH="$HERE/usr/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
+export QT_QPA_PLATFORM_PLUGIN_PATH="$HERE/usr/plugins/platforms"
+# Make sure the embedded avrdude/avrdude.conf are discoverable by the app.
+export AVRPROGQT_APPDIR="$HERE"
+exec "$HERE/usr/bin/AvrProgQT" "$@"

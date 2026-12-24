@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  QT_QPA_PLATFORM: offscreen
+
+jobs:
+  build:
+    name: Build (Ubuntu 24.04, Qt ${{ matrix.qt }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        qt: [system]
+
+    steps:
+      # Репозиторий использует SHA-256, а actions/checkout создаёт SHA-1 репозиторий
+      # («mismatched algorithms: client sha1; server sha256»), поэтому клонируем вручную.
+      - name: Checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 -q .
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 origin "${GITHUB_SHA}"
+          git checkout --detach FETCH_HEAD
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build g++ qt6-base-dev qt6-base-dev-tools \
+            libgl1-mesa-dev libxkbcommon-dev libxcb-cursor0 xvfb
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Version
+        run: ./build/AvrProgQT --version
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Headless start
+        run: timeout 30 ./build/AvrProgQT --quit-after 2000
+
+      - name: Install
+        run: |
+          cmake --install build --prefix "$PWD/stage"
+          test -x stage/bin/AvrProgQT
+          test -f stage/share/AvrProgQT/bits.xml
+          test -f stage/share/applications/AvrProgQT.desktop
+          test -f stage/share/icons/hicolor/48x48/apps/avrprogqt.png
+
+      - name: Run installed binary
+        run: |
+          ./stage/bin/AvrProgQT --version
+          timeout 30 ./stage/bin/AvrProgQT --quit-after 2000

@@ -1,0 +1,35 @@
+# Build output
+build/
+build-*/
+dist/
+release/
+AppDir/
+*.AppImage
+
+# Packages / artifacts
+*.deb
+*.run
+*.tar.gz
+*.zip
+
+# Downloaded packaging tools (linuxdeploy, appimagetool, runtime)
+tools/
+downloads/
+
+# Secrets / local tokens
+token*
+*.token
+.env
+
+# Editor / IDE files
+.vscode/
+.idea/
+*.swp
+*~
+*.kate-swp
+
+# CMake artifacts
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+*.ninja

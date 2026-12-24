@@ -1,0 +1,44 @@
+#!/bin/sh
+# Fake AVRDUDE used by the AvrProgQT automated tests.
+# Version query (no arguments): prints a version line to stderr.
+if [ $# -eq 0 ]; then
+    echo "avrdude version 8.3 https://github.com/avrdudes/avrdude" >&2
+    exit 0
+fi
+
+case " $* " in
+    *" fail "*)
+        echo "avrdude: error: simulated failure" >&2
+        exit 1
+        ;;
+esac
+
+for a in "$@"; do
+    case "$a" in
+        hfuse:r:-:h) echo "0xFF" ;;
+        lfuse:r:-:h) echo "0x6A" ;;
+        efuse:r:-:h) echo "0xFE" ;;
+        fuse:r:-:h) echo "0x6A" ;;
+        lock:r:-:h) echo "0x3F" ;;
+        sleep) sleep 5 ;;
+        flash:r:*:i)
+            f="${a#flash:r:}"; f="${f%:i}"
+            printf ':00000001FF\n' > "$f"
+            echo "Writing 0 bytes to output file $f" >&2
+            ;;
+        eeprom:r:*:r)
+            f="${a#eeprom:r:}"; f="${f%:r}"
+            head -c 64 /dev/zero | tr '\0' '\377' > "$f"
+            echo "Writing 64 bytes to output file $f" >&2
+            ;;
+    esac
+done
+
+case " $* " in
+    *" -p m8 "*)
+        echo "Device signature = 1E 90 07" >&2
+        ;;
+esac
+
+echo "fake-avrdude args: $*" >&2
+exit 0

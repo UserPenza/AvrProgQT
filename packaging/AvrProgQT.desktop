@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=AvrProgQT
+GenericName=AVR Programmer GUI
+Comment=Qt 6 port of AVRDUDESS 2.20 (GUI for AVRDUDE)
+Exec=AvrProgQT
+Icon=avrprogqt
+Terminal=false
+Categories=Development;Electronics;IDE;
+Keywords=avr;avrdude;fuse;isp;programmer;mcu;
+StartupWMClass=AvrProgQT
+StartupNotify=true
